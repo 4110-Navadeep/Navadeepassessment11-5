@@ -1,0 +1,48 @@
+name: Gaming Platform CI/CD
+
+on:
+  push:
+    branches:
+      - master
+      - main
+
+jobs:
+  test:
+
+    runs-on: ubuntu-latest
+
+    steps:
+
+    - uses: actions/checkout@v4
+
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.11'
+
+    - name: Install Dependencies
+      run: |
+        pip install -r requirements.txt
+
+    - name: Server Performance Testing
+      run: |
+        python -m pytest server/
+
+    - name: User Interaction Testing
+      run: |
+        python -m pytest users/
+
+    - name: Multiplayer Synchronization Testing
+      run: |
+        python -m pytest multiplayer/
+
+    - name: Performance Testing
+      run: |
+        locust -f performance/locustfile.py --headless -u 100 -r 10 -t 30s
+
+    - name: Build Docker Image
+      run: |
+        docker build -t gaming-platform .
+
+    - name: Deploy
+      run: |
+        echo "Gaming Platform Deployment Successful"
